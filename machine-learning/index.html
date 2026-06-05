@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skincare AI Diagnostic & Recommendation Testbed</title>
+    
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #070a13;
+            --bg-card: rgba(15, 22, 42, 0.65);
+            --bg-input: rgba(30, 41, 59, 0.5);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(99, 102, 241, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --accent-indigo: #6366f1;
+            --accent-indigo-glow: rgba(99, 102, 241, 0.15);
+            --accent-indigo-hover: #4f46e5;
+            
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.15);
+            
+            --accent-rose: #f43f5e;
+            --accent-rose-glow: rgba(244, 63, 94, 0.15);
+            
+            --accent-amber: #f59e0b;
+            --accent-amber-glow: rgba(245, 158, 11, 0.15);
+            
+            --accent-cyan: #06b6d4;
+            --accent-cyan-glow: rgba(6, 182, 212, 0.15);
+            
+            --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.25);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-image: 
+                radial-gradient(at 5% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 40%),
+                radial-gradient(at 95% 15%, rgba(6, 182, 212, 0.06) 0px, transparent 45%),
+                radial-gradient(at 50% 85%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar Premium */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 22, 42, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.4);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(7, 10, 19, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1.25rem 0;
+            transition: all 0.3s;
+        }
+
+        .header-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+
+        .logo-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff 30%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--accent-emerald);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.05);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--accent-emerald);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px var(--accent-emerald); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Layout Main */
+        main {
+            flex: 1;
+            padding: 2.5rem 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 5fr 7fr;
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.75rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+        }
+
+        /* Control Panel Styles */
+        .panel-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .panel-title svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent-indigo);
+        }
+
+        /* Segmented Control / Tabs */
+        .tab-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .tab-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.05));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25rem;
+        }
+
+        .select-input:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Range Slider */
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .range-input {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-indigo);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.1s;
+        }
+
+        .range-input::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .range-val {
+            min-width: 35px;
+            text-align: center;
+            font-weight: 700;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-indigo);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+
+        /* File Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 2.25rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(30, 41, 59, 0.2);
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent-indigo);
+            background: rgba(99, 102, 241, 0.03);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-indigo);
+            transition: transform 0.3s;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: translateY(-4px) scale(1.05);
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+        }
+
+        .upload-icon svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .upload-text h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Image Preview Panel */
+        .preview-container {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            width: 100%;
+            margin-top: 1rem;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(7, 10, 19, 0.9), transparent 60%);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 1rem;
+        }
+
+        .img-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .img-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .img-size {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .remove-btn {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--accent-rose);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .remove-btn:hover {
+            background: var(--accent-rose);
+            color: white;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+        }
+
+        /* Action Buttons */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-indigo) 0%, #4f46e5 100%);
+            border: none;
+            color: white;
+            padding: 1rem;
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            transition: all var(--transition-speed);
+            margin-top: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45), var(--shadow-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2.5;
+        }
+
+        /* Scanning overlay effect */
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-indigo), transparent);
+            box-shadow: 0 0 12px var(--accent-indigo), 0 0 4px var(--accent-indigo);
+            z-index: 10;
+            animation: scanAnim 2.5s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes scanAnim {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Right Panel: Result Display */
+        .results-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 100%;
+        }
+
+        /* State Empty */
+        .results-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5rem 2rem;
+            gap: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .results-empty svg {
+            width: 72px;
+            height: 72px;
+            stroke: var(--text-muted);
+            opacity: 0.6;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .results-empty h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .results-empty p {
+            font-size: 0.85rem;
+            max-width: 320px;
+            color: var(--text-muted);
+        }
+
+        /* State Loading */
+        .results-loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5rem 2rem;
+            gap: 1.5rem;
+        }
+
+        .spinner-box {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-indigo);
+            border-bottom-color: var(--accent-indigo);
+            border-radius: 50%;
+            animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+        }
+
+        .spinner-inner {
+            position: absolute;
+            width: 75%;
+            height: 75%;
+            border: 3px solid transparent;
+            border-left-color: var(--accent-cyan);
+            border-right-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spinReverse 1s linear infinite;
+        }
+
+        .spinner-center {
+            width: 20px;
+            height: 20px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            to { transform: rotate(-360deg); }
+        }
+
+        .results-loading h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .results-loading p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            animation: pulseText 1.5s infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* State Content */
+        .results-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Grid Summary */
+        .diag-summary-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .diag-summary-card {
+                grid-template-columns: 2fr 1fr;
+                align-items: center;
+            }
+        }
+
+        .diag-text-block h4 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .skin-badge-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            text-transform: capitalize;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Variasi Skin Gradient */
+        .skin-badge-glow.kering {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+        }
+        .skin-badge-glow.berminyak {
+            background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        }
+        .skin-badge-glow.berjerawat {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.25);
+        }
+        .skin-badge-glow.normal {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .diag-gauge-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .gauge-ring {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .gauge-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 7px;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: var(--accent-indigo);
+            stroke-width: 7px;
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gauge-text {
+            position: absolute;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .gauge-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Charts Probability */
+        .chart-section {
+            margin-bottom: 1.75rem;
+        }
+
+        .chart-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent-cyan);
+        }
+
+        .chart-bars-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .chart-bar-item {
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+        }
+
+        .chart-bar-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+        }
+
+        .chart-bar-name {
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .chart-bar-val {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        .chart-progress-bg {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .chart-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Progress colors matching categories */
+        .fill-kering { background: linear-gradient(90deg, #f59e0b, #e0a96d); }
+        .fill-berminyak { background: linear-gradient(90deg, #06b6d4, #67e8f9); }
+        .fill-berjerawat { background: linear-gradient(90deg, #f43f5e, #fda4af); }
+        .fill-normal { background: linear-gradient(90deg, #10b981, #6ee7b7); }
+
+        /* Recommendations Section */
+        .recom-section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .recom-section-title svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent-emerald);
+        }
+
+        .recom-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+            margin-bottom: 1.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .recom-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .recom-card {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .recom-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .recom-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recom-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .recom-info {
+            flex: 1;
+        }
+
+        .recom-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .recom-category {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+
+        /* Developer Console (Raw API Output) */
+        .console-card {
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            background: #020408;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .console-header {
+            background: #0d1117;
+            padding: 0.65rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .console-title {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .console-dots {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .console-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .console-dot.red { background: #f43f5e; }
+        .console-dot.yellow { background: #eab308; }
+        .console-dot.green { background: #22c55e; }
+
+        .btn-copy {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .console-body {
+            padding: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: #38bdf8;
+            white-space: pre-wrap;
+        }
+
+        /* Error Notification Banner */
+        .error-banner {
+            background: var(--accent-rose-glow);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #fca5a5;
+            display: none;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .error-banner svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--accent-rose);
+            flex-shrink: 0;
+        }
+
+        .error-info h4 {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .error-info p {
+            font-size: 0.8rem;
+            color: #f87171;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            background: rgba(7, 10, 19, 0.9);
+            padding: 1.5rem 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-indigo);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container header-wrap">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>Skincare AI Testbed</h1>
+                    <p>Model Diagnostic Playground</p>
+                </div>
+            </div>
+            <div class="status-badge" id="api-status">
+                <span class="status-dot"></span>
+                <span id="api-status-text">Memeriksa API...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        
+        <!-- Error Alert Banner -->
+        <div class="error-banner" id="error-banner">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="error-info">
+                <h4 id="error-title">Gagal Menghubungi API</h4>
+                <p id="error-msg">Pastikan server FastAPI Anda berjalan di localhost:8000 dan CORS telah diaktifkan.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <!-- LEFT PANEL: Test Controls -->
+            <section class="glass-card flex flex-col">
+                <div class="panel-title">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Konfigurasi Pengujian</span>
+                </div>
+
+                <!-- Tab toggles -->
+                <div class="tab-group">
+                    <button class="tab-btn active" id="tab-image-btn" onclick="switchTab('image')">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        Scan Foto Kulit
+                    </button>
+                    <button class="tab-btn" id="tab-manual-btn" onclick="switchTab('manual')">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                        Manual Input
+                    </button>
+                </div>
+
+                <!-- IMAGE TAB BODY -->
+                <div id="tab-image-body">
+                    <form id="image-form" onsubmit="handleImageSubmit(event)">
+                        <div class="form-group">
+                            <label class="form-label">Unggah Foto Kulit Wajah</label>
+                            
+                            <!-- Drag & Drop Zone -->
+                            <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                                <div class="upload-icon">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                    </svg>
+                                </div>
+                                <div class="upload-text">
+                                    <h3>Tarik dan letakkan foto di sini</h3>
+                                    <p>atau klik untuk menelusuri file (JPG, PNG)</p>
+                                </div>
+                                <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileSelect(this)">
+                            </div>
+                            
+                            <!-- Image Preview Card -->
+                            <div class="preview-container" id="preview-container">
+                                <div class="scan-line" id="scan-line"></div>
+                                <img src="" alt="Skin Preview" class="preview-img" id="preview-img">
+                                <div class="preview-overlay">
+                                    <div class="img-info">
+                                        <span class="img-name" id="img-name">skin-test.jpg</span>
+                                        <span class="img-size" id="img-size">142 KB</span>
+                                    </div>
+                                    <button type="button" class="remove-btn" onclick="clearSelectedImage()">
+                                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top N Recommendations -->
+                        <div class="form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label class="form-label" style="margin: 0;">Jumlah Rekomendasi Teratas (Top N)</label>
+                            </div>
+                            <div class="range-container">
+                                <input type="range" class="range-input" id="image-top-n" min="1" max="10" value="5" oninput="document.getElementById('image-top-n-val').innerText = this.value">
+                                <span class="range-val" id="image-top-n-val">5</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="btn-submit-image">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            Jalankan Diagnostik AI
+                        </button>
+                    </form>
+                </div>
+
+                <!-- MANUAL TAB BODY -->
+                <div id="tab-manual-body" style="display: none;">
+                    <form id="manual-form" onsubmit="handleManualSubmit(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="manual-skin-type">Pilih Jenis Kulit</label>
+                            <select class="select-input" id="manual-skin-type" required>
+                                <option value="" disabled selected>-- Pilih Jenis Kulit --</option>
+                                <option value="Berjerawat">Berjerawat (Acne-prone)</option>
+                                <option value="Berminyak">Berminyak (Oily)</option>
+                                <option value="Kering">Kering (Dry)</option>
+                                <option value="Normal">Normal</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Jumlah Rekomendasi Teratas (Top N)</label>
+                            <div class="range-container">
+                                <input type="range" class="range-input" id="manual-top-n" min="1" max="10" value="5" oninput="document.getElementById('manual-top-n-val').innerText = this.value">
+                                <span class="range-val" id="manual-top-n-val">5</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="btn-submit-manual">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                            </svg>
+                            Dapatkan Rekomendasi Bahan
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Test Results -->
+            <section class="glass-card flex flex-col">
+                <div class="panel-title">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    <span>Hasil & Diagnostik Model</span>
+                </div>
+
+                <div class="results-wrapper">
+                    
+                    <!-- 1. EMPTY STATE -->
+                    <div class="results-empty" id="results-empty">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7C4.547 9.547 4.5 10.768 4.5 12s.047 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.092-1.209.138-2.43.138-3.662z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <h3>Belum Ada Data Hasil</h3>
+                        <p>Silakan unggah foto kulit untuk didiagnosis oleh AI atau gunakan Input Manual untuk memicu evaluasi rekomendasi.</p>
+                    </div>
+
+                    <!-- 2. LOADING STATE -->
+                    <div class="results-loading" id="results-loading">
+                        <div class="spinner-box">
+                            <div class="spinner-outer"></div>
+                            <div class="spinner-inner"></div>
+                            <div class="spinner-center"></div>
+                        </div>
+                        <h3>Menganalisis Gambar...</h3>
+                        <p>Model sedang memprediksi dan memproses rekomendasi terbaik...</p>
+                    </div>
+
+                    <!-- 3. CONTENT STATE -->
+                    <div class="results-content" id="results-content">
+                        
+                        <!-- Skin Diagnostic Summary -->
+                        <div class="diag-summary-card">
+                            <div class="diag-text-block">
+                                <h4>Jenis Kulit Terdeteksi</h4>
+                                <div class="skin-badge-glow kering" id="result-skin-badge">
+                                    kering
+                                </div>
+                            </div>
+                            <div class="diag-gauge-wrapper" id="result-confidence-wrapper">
+                                <div class="gauge-ring">
+                                    <svg class="gauge-svg" viewBox="0 0 80 80">
+                                        <circle class="gauge-track" cx="40" cy="40" r="35"></circle>
+                                        <circle class="gauge-fill" id="gauge-fill-circle" cx="40" cy="40" r="35"></circle>
+                                    </svg>
+                                    <span class="gauge-text" id="gauge-percent">94%</span>
+                                </div>
+                                <span class="gauge-label">Confidence</span>
+                            </div>
+                        </div>
+
+                        <!-- Class Probability Chart (only for image prediction) -->
+                        <div class="chart-section" id="probability-section">
+                            <div class="chart-header">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>Distribusi Probabilitas Kelas</span>
+                            </div>
+                            
+                            <div class="chart-bars-wrap">
+                                <!-- Berjerawat -->
+                                <div class="chart-bar-item">
+                                    <div class="chart-bar-info">
+                                        <span class="chart-bar-name">Berjerawat</span>
+                                        <span class="chart-bar-val" id="prob-berjerawat">0%</span>
+                                    </div>
+                                    <div class="chart-progress-bg">
+                                        <div class="chart-progress-fill fill-berjerawat" id="prob-bar-berjerawat"></div>
+                                    </div>
+                                </div>
+                                <!-- Berminyak -->
+                                <div class="chart-bar-item">
+                                    <div class="chart-bar-info">
+                                        <span class="chart-bar-name">Berminyak</span>
+                                        <span class="chart-bar-val" id="prob-berminyak">0%</span>
+                                    </div>
+                                    <div class="chart-progress-bg">
+                                        <div class="chart-progress-fill fill-berminyak" id="prob-bar-berminyak"></div>
+                                    </div>
+                                </div>
+                                <!-- Kering -->
+                                <div class="chart-bar-item">
+                                    <div class="chart-bar-info">
+                                        <span class="chart-bar-name">Kering</span>
+                                        <span class="chart-bar-val" id="prob-kering">0%</span>
+                                    </div>
+                                    <div class="chart-progress-bg">
+                                        <div class="chart-progress-fill fill-kering" id="prob-bar-kering"></div>
+                                    </div>
+                                </div>
+                                <!-- Normal -->
+                                <div class="chart-bar-item">
+                                    <div class="chart-bar-info">
+                                        <span class="chart-bar-name">Normal</span>
+                                        <span class="chart-bar-val" id="prob-normal">0%</span>
+                                    </div>
+                                    <div class="chart-progress-bg">
+                                        <div class="chart-progress-fill fill-normal" id="prob-bar-normal"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations list -->
+                        <div class="recom-section">
+                            <div class="recom-section-title">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                                </svg>
+                                <span>Rekomendasi Bahan Aktif</span>
+                            </div>
+                            
+                            <div class="recom-grid" id="recom-grid">
+                                <!-- Dynamic recommendation card template -->
+                                <div class="recom-card">
+                                    <div class="recom-icon">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                        </svg>
+                                    </div>
+                                    <div class="recom-info">
+                                        <h4 class="recom-name">Niacinamide</h4>
+                                        <span class="recom-category">Brightening</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Developer Console (Raw API JSON response) -->
+                        <div class="console-card">
+                            <div class="console-header">
+                                <div class="console-title">
+                                    <div class="console-dots">
+                                        <span class="console-dot red"></span>
+                                        <span class="console-dot yellow"></span>
+                                        <span class="console-dot green"></span>
+                                    </div>
+                                    <span style="margin-left: 0.5rem; letter-spacing: 0.5px;">RAW_API_RESPONSE.json</span>
+                                </div>
+                                <button class="btn-copy" id="btn-copy" onclick="copyConsoleJson()">
+                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                                    </svg>
+                                    Copy
+                                </button>
+                            </div>
+                            <pre class="console-body" id="console-body">{}</pre>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-wrap">
+            <p>&copy; 2026 Skincare AI Lab. Dirancang untuk keunggulan pengujian model.</p>
+            <div class="footer-links">
+                <a href="/docs" target="_blank" class="footer-link">Dokumentasi API (FastAPI Docs)</a>
+                <span style="color: var(--text-muted)">|</span>
+                <a href="/redoc" target="_blank" class="footer-link">ReDoc</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Deteksi secara pintar base URL API
+        const getBaseUrl = () => {
+            if (window.location.protocol === 'file:') {
+                return 'http://localhost:8080';
+            }
+            return window.location.origin;
+        };
+
+        const API_BASE = getBaseUrl();
+        let selectedFile = null;
+        let activeTab = 'image';
+
+        // Event drag & drop file
+        const dropZone = document.getElementById('drop-zone');
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                document.getElementById('file-input').files = files;
+                handleFileSelect(document.getElementById('file-input'));
+            }
+        });
+
+        // Cek koneksi API saat pertama kali dimuat
+        document.addEventListener("DOMContentLoaded", () => {
+            checkApiHealth();
+        });
+
+        async function checkApiHealth() {
+            const badge = document.getElementById('api-status');
+            const dot = badge.querySelector('.status-dot');
+            const text = document.getElementById('api-status-text');
+
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    badge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                    badge.style.background = 'rgba(16, 185, 129, 0.1)';
+                    dot.style.backgroundColor = 'var(--accent-emerald)';
+                    dot.style.boxShadow = '0 0 8px var(--accent-emerald)';
+                    text.innerText = 'API TERHUBUNG';
+                    hideError();
+                } else {
+                    throw new Error("HTTP error");
+                }
+            } catch (err) {
+                badge.style.borderColor = 'rgba(244, 63, 94, 0.2)';
+                badge.style.background = 'rgba(244, 63, 94, 0.1)';
+                dot.style.backgroundColor = 'var(--accent-rose)';
+                dot.style.boxShadow = '0 0 8px var(--accent-rose)';
+                text.innerText = 'API OFFLINE';
+                showError("Gagal Terhubung ke Backend API", `Pastikan aplikasi FastAPI berjalan di ${API_BASE} dan uvicorn aktif.`);
+            }
+        }
+
+        // Tampilkan Preview File
+        function handleFileSelect(input) {
+            const files = input.files;
+            if (files.length > 0) {
+                selectedFile = files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    document.getElementById('preview-img').src = e.target.result;
+                    document.getElementById('img-name').innerText = selectedFile.name;
+                    document.getElementById('img-size').innerText = formatBytes(selectedFile.size);
+                    
+                    document.getElementById('drop-zone').style.display = 'none';
+                    document.getElementById('preview-container').style.display = 'block';
+                };
+                
+                reader.readAsDataURL(selectedFile);
+            }
+        }
+
+        function clearSelectedImage() {
+            selectedFile = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('drop-zone').style.display = 'flex';
+            document.getElementById('preview-container').style.display = 'none';
+            document.getElementById('preview-img').src = '';
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            activeTab = tab;
+            const imgBtn = document.getElementById('tab-image-btn');
+            const manualBtn = document.getElementById('tab-manual-btn');
+            const imgBody = document.getElementById('tab-image-body');
+            const manualBody = document.getElementById('tab-tab-manual-body'); // wait correct ID
+            
+            document.getElementById('tab-image-body').style.display = tab === 'image' ? 'block' : 'none';
+            document.getElementById('tab-manual-body').style.display = tab === 'manual' ? 'block' : 'none';
+            
+            if (tab === 'image') {
+                imgBtn.classList.add('active');
+                manualBtn.classList.remove('active');
+            } else {
+                manualBtn.classList.add('active');
+                imgBtn.classList.remove('active');
+            }
+        }
+
+        // State Manager untuk Tampilan Kanan
+        function setResultsState(state) {
+            const emptyState = document.getElementById('results-empty');
+            const loadingState = document.getElementById('results-loading');
+            const contentState = document.getElementById('results-content');
+
+            emptyState.style.display = state === 'empty' ? 'flex' : 'none';
+            loadingState.style.display = state === 'loading' ? 'flex' : 'none';
+            contentState.style.display = state === 'content' ? 'block' : 'none';
+        }
+
+        // Mengirimkan form gambar ke API /analyze
+        async function handleImageSubmit(event) {
+            event.preventDefault();
+            if (!selectedFile) {
+                showError("Gagal Mengirim", "Silakan pilih atau seret foto kulit wajah terlebih dahulu sebelum memulai analisis.");
+                return;
+            }
+
+            hideError();
+            setResultsState('loading');
+            
+            // Tampilkan animasi scan line di image preview
+            const scanLine = document.getElementById('scan-line');
+            scanLine.style.display = 'block';
+
+            const topN = document.getElementById('image-top-n').value;
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_BASE}/analyze?top_n=${topN}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                // Beri jeda kecil agar visual pemindaian terlihat memukau
+                setTimeout(() => {
+                    displayImageResults(data);
+                    scanLine.style.display = 'none';
+                }, 1000);
+
+            } catch (err) {
+                console.error(err);
+                scanLine.style.display = 'none';
+                setResultsState('empty');
+                showError("Kegagalan Analisis Gambar", err.message || "Periksa log konsol web atau pastikan server FastAPI berjalan dengan benar.");
+            }
+        }
+
+        // Tampilkan Hasil dari Endpoint Analyze (Gambar)
+        function displayImageResults(data) {
+            setResultsState('content');
+            
+            // Console log
+            document.getElementById('console-body').innerText = JSON.stringify(data, null, 4);
+
+            // Set jenis kulit terdeteksi
+            const badge = document.getElementById('result-skin-badge');
+            badge.innerText = data.skin_type;
+            
+            // Reset class list dan tambahkan class spesifik
+            badge.className = 'skin-badge-glow';
+            const cleanSkinClass = data.skin_type.toLowerCase().trim();
+            badge.classList.add(cleanSkinClass);
+
+            // Set gauge confidence (convert from decimal to percentage)
+            const confidencePercent = (data.confidence * 100) || 0;
+            document.getElementById('gauge-percent').innerText = `${Math.round(confidencePercent)}%`;
+            document.getElementById('result-confidence-wrapper').style.display = 'flex';
+            
+            // Hitung dashoffset untuk gauge circular
+            // Keliling = 2 * PI * r = 2 * 3.14159 * 35 = 220
+            const circle = document.getElementById('gauge-fill-circle');
+            const offset = 220 - (220 * confidencePercent) / 100;
+            circle.style.strokeDashoffset = offset;
+
+            // Set warna gauge sesuai status jenis kulit
+            let accentColor = 'var(--accent-indigo)';
+            if (cleanSkinClass === 'kering') accentColor = 'var(--accent-amber)';
+            else if (cleanSkinClass === 'berminyak') accentColor = 'var(--accent-cyan)';
+            else if (cleanSkinClass === 'berjerawat') accentColor = 'var(--accent-rose)';
+            else if (cleanSkinClass === 'normal') accentColor = 'var(--accent-emerald)';
+            circle.style.stroke = accentColor;
+
+            // Tampilkan chart probabilitas
+            document.getElementById('probability-section').style.display = 'block';
+            
+            let probs = { berjerawat: 0, berminyak: 0, kering: 0, normal: 0 };
+            
+            if (data.probabilities) {
+                // Map capitalized keys to lowercase for the UI bars (convert from decimal to percentage)
+                probs.berjerawat = Math.round(data.probabilities.Berjerawat * 1000) / 10;
+                probs.berminyak = Math.round(data.probabilities.Berminyak * 1000) / 10;
+                probs.kering = Math.round(data.probabilities.Kering * 1000) / 10;
+                probs.normal = Math.round(data.probabilities.Normal * 1000) / 10;
+            } else {
+                // Fallback jika tidak ada data probabilities
+                const share = (100 - confidencePercent) / 3;
+                ['berjerawat', 'berminyak', 'kering', 'normal'].forEach(cls => {
+                    if (cls === cleanSkinClass) {
+                        probs[cls] = confidencePercent;
+                    } else {
+                        probs[cls] = Math.round(share * 10) / 10;
+                    }
+                });
+            }
+
+            // Update chart bars
+            for (const [cls, val] of Object.entries(probs)) {
+                const elementText = document.getElementById(`prob-${cls}`);
+                const elementBar = document.getElementById(`prob-bar-${cls}`);
+                if (elementText && elementBar) {
+                    elementText.innerText = `${val}%`;
+                    elementBar.style.width = `${val}%`;
+                }
+            }
+
+            // Tampilkan rekomendasi
+            displayRecommendations(data.recommendations);
+        }
+
+        // Mengirimkan form manual ke API /rekomendasi
+        async function handleManualSubmit(event) {
+            event.preventDefault();
+            const skinType = document.getElementById('manual-skin-type').value;
+            const topN = document.getElementById('manual-top-n').value;
+
+            if (!skinType) {
+                showError("Gagal Mengirim", "Silakan pilih jenis kulit terlebih dahulu.");
+                return;
+            }
+
+            hideError();
+            setResultsState('loading');
+
+            try {
+                // POST ke /rekomendasi dengan query parameters sesuai tanda tangan FastAPI
+                const response = await fetch(`${API_BASE}/rekomendasi?jenis_kulit=${skinType}&top_n=${topN}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                setTimeout(() => {
+                    displayManualResults(data);
+                }, 500);
+
+            } catch (err) {
+                console.error(err);
+                setResultsState('empty');
+                showError("Kegagalan Rekomendasi Manual", err.message || "Periksa apakah server FastAPI Anda berjalan dengan benar.");
+            }
+        }
+
+        // Tampilkan Hasil dari Rekomendasi Manual
+        function displayManualResults(data) {
+            setResultsState('content');
+            
+            // Console log
+            document.getElementById('console-body').innerText = JSON.stringify(data, null, 4);
+
+            // Set jenis kulit terdeteksi
+            const badge = document.getElementById('result-skin-badge');
+            badge.innerText = data.skin_type;
+            
+            // Reset class list dan tambahkan class spesifik
+            badge.className = 'skin-badge-glow';
+            const cleanSkinClass = data.skin_type.toLowerCase().trim();
+            badge.classList.add(cleanSkinClass);
+
+            // Sembunyikan Circular Confidence Gauge karena ini input manual (bukan diagnosis model gambar)
+            document.getElementById('result-confidence-wrapper').style.display = 'none';
+
+            // Sembunyikan chart probabilitas karena tidak ada probabilitas gambar
+            document.getElementById('probability-section').style.display = 'none';
+
+            // Tampilkan rekomendasi
+            displayRecommendations(data.recommendations);
+        }
+
+        // Render rekomendasi skincare ke grid
+        function displayRecommendations(recomList) {
+            const grid = document.getElementById('recom-grid');
+            grid.innerHTML = '';
+
+            if (!recomList || recomList.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem;">
+                        Tidak ada bahan rekomendasi yang ditemukan untuk jenis kulit ini.
+                    </div>
+                `;
+                return;
+            }
+
+            recomList.forEach(item => {
+                // Tentukan icon SVG yang cocok berdasarkan kategori fungsi bahan
+                const fungsi = (item.Kategori_Fungsi || '').toLowerCase();
+                let iconSvg = '';
+
+                if (fungsi.includes('acne') || fungsi.includes('jerawat')) {
+                    iconSvg = `
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    `;
+                } else if (fungsi.includes('moistur') || fungsi.includes('hydrat') || fungsi.includes('lembab')) {
+                    iconSvg = `
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    `;
+                } else if (fungsi.includes('bright') || fungsi.includes('cerah') || fungsi.includes('glow')) {
+                    iconSvg = `
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M14 12a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    `;
+                } else {
+                    iconSvg = `
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'recom-card';
+                card.innerHTML = `
+                    <div class="recom-icon">
+                        ${iconSvg}
+                    </div>
+                    <div class="recom-info">
+                        <h4 class="recom-name">${item.Bahan_Standar}</h4>
+                        <span class="recom-category">${item.Kategori_Fungsi}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Tampilkan/Sembunyikan Pesan Kesalahan
+        function showError(title, msg) {
+            document.getElementById('error-title').innerText = title;
+            document.getElementById('error-msg').innerText = msg;
+            document.getElementById('error-banner').style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideError() {
+            document.getElementById('error-banner').style.display = 'none';
+        }
+
+        // Salin JSON Output
+        function copyConsoleJson() {
+            const body = document.getElementById('console-body').innerText;
+            navigator.clipboard.writeText(body).then(() => {
+                const btn = document.getElementById('btn-copy');
+                const origText = btn.innerHTML;
+                btn.innerHTML = `
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--accent-emerald)" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Copied!
+                `;
+                btn.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                btn.style.color = 'var(--accent-emerald)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = origText;
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 2000);
+            }).catch(err => {
+                console.error("Gagal menyalin text: ", err);
+            });
+        }
+    </script>
+</body>
+</html>

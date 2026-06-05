@@ -19,7 +19,7 @@ SkinSenseAI/
 
 ## 🧴 Cara Menggunakan Aplikasi
 
-1. **Buka aplikasi** di browser dan kunjungi URL frontend [`https://skin-sense-ai-mu.vercel.app/`].
+1. **Buka aplikasi** di browser dan kunjungi URL frontend [`https://skin-sense-ai-mu.vercel.app/`](https://skin-sense-ai-mu.vercel.app/).
 2. **Daftar atau login** — buat akun baru atau masuk dengan akun yang sudah ada.
 3. **Masuk ke halaman Skin Check** — klik menu atau tombol "Analisis" di navigasi.
 4. **Unggah foto wajah** — pilih gambar wajah/ambil gambar wajah yang jelas, pencahayaan cukup, dan menghadap ke depan.
